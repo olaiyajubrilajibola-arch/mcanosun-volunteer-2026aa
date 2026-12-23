@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, RefreshCw } from 'lucide-react';
 import type { PublicPost } from '../types/api.ts';
 import { DEPARTMENT_NAMES, type DepartmentCode } from '../shared/constants.ts';
@@ -41,6 +41,7 @@ export function PostDropdown({
   defaultOpen = false,
 }: PostDropdownProps) {
   const [open, setOpen] = useState<boolean>(defaultOpen);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const selectedPost = useMemo(
     () => (value !== null ? posts.find((p) => p.id === value) ?? null : null),
@@ -76,11 +77,14 @@ export function PostDropdown({
   const handleSelect = (postId: number | null) => {
     onChange(postId);
     setOpen(false);
+    triggerRef.current?.focus();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === 'Escape') {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'Escape' && open) {
+      e.preventDefault();
       setOpen(false);
+      triggerRef.current?.focus();
     }
   };
 
@@ -104,6 +108,7 @@ export function PostDropdown({
       </div>
 
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         aria-expanded={open}
@@ -171,6 +176,7 @@ export function PostDropdown({
           id={`${id}-panel`}
           role="listbox"
           aria-labelledby={id}
+          onKeyDown={handleKeyDown}
           className="mt-2 overflow-hidden rounded-xl border border-[#C6D2C9] bg-white shadow-sm"
         >
           {loading && posts.length === 0 ? (
@@ -246,11 +252,16 @@ export function PostDropdown({
                               {post.name}
                               {getGenderTag(post)}
                             </span>
-                            {status && (
+                            {status ? (
                               <span className="ml-2 inline-block text-xs font-medium text-[#7A6B4A]">
                                 — {status}
                               </span>
-                            )}
+                            ) : post.applicationLimit !== null ? (
+                              <span className="ml-2 inline-block text-xs font-normal text-[#5C7065] tabular-nums">
+                                ({Math.max(0, post.applicationLimit - post.currentCount)} slot
+                                {post.applicationLimit - post.currentCount === 1 ? '' : 's'} left)
+                              </span>
+                            ) : null}
                           </span>
                           {isSelected && <Check className="h-4 w-4 shrink-0 text-[#0D6E3F]" />}
                         </button>

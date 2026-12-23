@@ -233,7 +233,7 @@ const registerSchema = z.object({
     .min(1, 'Select at least one skill.')
     .max(20, 'Please select at most 20 skills.'),
   weeklyAvailability: z.string().trim().min(2).max(80),
-  email: z.string().trim().email('Please enter a valid email address.').optional().or(z.literal('')),
+  email: z.string().trim().max(254).email('Please enter a valid email address.').optional().or(z.literal('')),
   previousExperience: z.string().trim().max(1500).optional().or(z.literal('')),
   portfolioUrl: z
     .string()
@@ -342,8 +342,8 @@ app.post('/api/public/register', registerLimiter, async (req, res) => {
       if (data.secondChoicePostId === data.firstChoicePostId) {
         // Ignore identical second choice unless zone/lga differs
         if (
-          data.secondChoiceZone === data.firstChoiceZone &&
-          data.secondChoiceLga === data.firstChoiceLga
+          (data.secondChoiceZone ?? null) === (data.firstChoiceZone ?? null) &&
+          (data.secondChoiceLga ?? null) === (data.firstChoiceLga ?? null)
         ) {
           res.status(400).json({ error: 'Second choice must be different from your first choice.' });
           return;
@@ -441,9 +441,18 @@ app.post('/api/public/register', registerLimiter, async (req, res) => {
       },
     });
   } catch (err: unknown) {
-    const pgErr = err as { code?: string; cause?: { code?: string; detail?: string }; detail?: string; statusCode?: number; message?: string };
+    const pgErr = err as {
+      code?: string;
+      constraint?: string;
+      detail?: string;
+      cause?: { code?: string; constraint?: string; detail?: string };
+      statusCode?: number;
+      message?: string;
+    };
     const code = pgErr.code || pgErr.cause?.code;
+    const constraint = pgErr.constraint || pgErr.cause?.constraint || '';
     const detail = pgErr.detail || pgErr.cause?.detail || '';
+    const conflictTarget = `${constraint} ${detail}`;
 
     if (pgErr.statusCode === 409) {
       res.status(409).json({ error: pgErr.message || 'Application limit reached.' });
@@ -451,14 +460,14 @@ app.post('/api/public/register', registerLimiter, async (req, res) => {
     }
 
     if (code === '23505') {
-      if (detail.includes('whatsapp')) {
+      if (conflictTarget.includes('whatsapp')) {
         res.status(409).json({
           error:
             'This WhatsApp number is already registered. Use Resume / Check Result with your Volunteer Number to continue.',
         });
         return;
       }
-      if (detail.includes('nysc_code')) {
+      if (conflictTarget.includes('nysc_code')) {
         res.status(409).json({
           error:
             'This NYSC state code is already registered. Use Resume / Check Result with your Volunteer Number to continue.',
