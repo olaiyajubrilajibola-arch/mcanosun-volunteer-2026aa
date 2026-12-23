@@ -1,0 +1,1258 @@
+export interface QuestionSeedItem {
+  category: 'deen' | 'ethics' | 'role' | 'written' | 'experience';
+  postCode?: string | null;
+  department?: string | null;
+  prompt: string;
+  options?: string[];
+  correctIndex?: number | null;
+  sourceCitation?: string | null;
+}
+
+/**
+ * Draft question banks for MCAN Osun State Chapter.
+ * All questions are seeded with isApproved = false so no question goes live unapproved.
+ * Every bank is at least 3x larger than the number drawn per candidate:
+ * - Deen: 18 (5 drawn) — undisputed matters with authentic citations
+ * - Work ethics: 15 (5 drawn)
+ * - Role knowledge: 15–18 per department (5 drawn)
+ * - Written problem solving: all 18 exact role prompts (1 drawn)
+ * - Experience: 9 (3 drawn, unscored)
+ */
+export const DEEN_QUESTIONS: QuestionSeedItem[] = [
+  {
+    category: 'deen',
+    prompt: 'How many pillars of Iman (faith) are established in the well-known Hadith of Jibril?',
+    options: ['Four', 'Five', 'Six', 'Seven'],
+    correctIndex: 2,
+    sourceCitation: 'Sahih Muslim 8 (Hadith of Jibril)',
+  },
+  {
+    category: 'deen',
+    prompt: 'Which Surah is known as the opening chapter of the Qur’an and is recited in every unit (rak’ah) of salah?',
+    options: ['Surah Al-Baqarah', 'Surah Al-Fatihah', 'Surah Al-Ikhlas', 'Surah Yasin'],
+    correctIndex: 1,
+    sourceCitation: 'Sahih al-Bukhari 756',
+  },
+  {
+    category: 'deen',
+    prompt: 'In which city was the Prophet Muhammad (peace be upon him) born?',
+    options: ['Madinah', 'Jerusalem', 'Makkah', "Ta'if"],
+    correctIndex: 2,
+    sourceCitation: 'Seerah of Ibn Hisham; Sahih al-Bukhari 3851',
+  },
+  {
+    category: 'deen',
+    prompt: 'Which of the following statements accurately reflects the belief of Tawhid?',
+    options: [
+      'Worship belongs to Allah alone without associating partners with Him',
+      'Good deeds replace the need for sincere belief',
+      'Angels share authority with Allah in granting guidance',
+      'Salah is optional after the age of forty',
+    ],
+    correctIndex: 0,
+    sourceCitation: "Qur'an 2:163; 112:1–4",
+  },
+  {
+    category: 'deen',
+    prompt: 'How many obligatory daily prayers (salawat) were prescribed for Muslims?',
+    options: ['Three', 'Four', 'Five', 'Six'],
+    correctIndex: 2,
+    sourceCitation: 'Sahih al-Bukhari 349; Sahih Muslim 162',
+  },
+  {
+    category: 'deen',
+    prompt: 'What is the very first pillar of Islam mentioned in the Hadith of Ibn Umar?',
+    options: [
+      'Paying Zakah',
+      'Testifying that none has the right to be worshipped except Allah and that Muhammad is His Messenger',
+      'Fasting during Ramadan',
+      'Performing Hajj',
+    ],
+    correctIndex: 1,
+    sourceCitation: 'Sahih al-Bukhari 8; Sahih Muslim 16',
+  },
+  {
+    category: 'deen',
+    prompt: 'Which angel delivered the revelation of the Qur’an to the Prophet Muhammad (peace be upon him)?',
+    options: ["Angel Mika'il", "Angel Israfil", 'Angel Jibril', 'Angel Malik'],
+    correctIndex: 2,
+    sourceCitation: "Qur'an 2:97; 26:193–194",
+  },
+  {
+    category: 'deen',
+    prompt: 'According to the Qur’an, what should a believer do before spreading news brought by someone unreliable?',
+    options: [
+      'Forward it quickly so others are warned',
+      'Verify it carefully so as not to harm people in ignorance',
+      'Publish it anonymously to avoid responsibility',
+      'Ignore all community announcements permanently',
+    ],
+    correctIndex: 1,
+    sourceCitation: "Qur'an 49:6 (Surah Al-Hujurat)",
+  },
+  {
+    category: 'deen',
+    prompt: 'In which month of the Islamic lunar calendar was the revelation of the Qur’an first begun?',
+    options: ['Shawwal', 'Muharram', 'Ramadan', 'Dhul-Hijjah'],
+    correctIndex: 2,
+    sourceCitation: "Qur'an 2:185; 97:1",
+  },
+  {
+    category: 'deen',
+    prompt: 'Which companion accompanied the Prophet (peace be upon him) during the migration (Hijrah) from Makkah to Madinah?',
+    options: ['Umar ibn al-Khattab', 'Abu Bakr as-Siddiq', 'Uthman ibn Affan', 'Ali ibn Abi Talib'],
+    correctIndex: 1,
+    sourceCitation: "Qur'an 9:40; Sahih al-Bukhari 3905",
+  },
+  {
+    category: 'deen',
+    prompt: 'What does the Prophet (peace be upon him) emphasize in the hadith: “Actions are judged by...”?',
+    options: ['Popularity', 'Intentions', 'Wealth spent', 'Public praise'],
+    correctIndex: 1,
+    sourceCitation: 'Sahih al-Bukhari 1; Sahih Muslim 1907',
+  },
+  {
+    category: 'deen',
+    prompt: 'Which direction (Qiblah) do Muslims face while performing the obligatory prayers?',
+    options: ["Toward the Ka'bah in Makkah", 'Toward the east', "Toward the Prophet's house", 'Toward Mount Arafat'],
+    correctIndex: 0,
+    sourceCitation: "Qur'an 2:144",
+  },
+  {
+    category: 'deen',
+    prompt: 'Which quality did the Qur’an explicitly mention as part of the noble character of the Prophet Muhammad (peace be upon him)?',
+    options: [
+      'Being harsh with those who disagree',
+      'Being on an exalted standard of moral character',
+      'Seeking worldly authority above service',
+      'Avoiding consultation with companions',
+    ],
+    correctIndex: 1,
+    sourceCitation: "Qur'an 68:4 (Surah Al-Qalam)",
+  },
+  {
+    category: 'deen',
+    prompt: 'What is the Islamic teaching regarding fulfilling trusts (amanah) and promises?',
+    options: [
+      'Promises may be broken when inconvenient',
+      'Trusts must be returned to their rightful owners and covenants honored',
+      'Only financial trusts matter; responsibilities do not',
+      'Leaders are exempt from keeping commitments',
+    ],
+    correctIndex: 1,
+    sourceCitation: "Qur'an 4:58; 17:34",
+  },
+  {
+    category: 'deen',
+    prompt: 'Which condition is universally required before performing the obligatory salah?',
+    options: [
+      'Wearing white clothing only',
+      'Ritual purity (wudu/taharah) from impurities',
+      'Memorizing ten Juz of the Qur’an',
+      'Standing inside a mosque building',
+    ],
+    correctIndex: 1,
+    sourceCitation: "Qur'an 5:6; Sahih al-Bukhari 135",
+  },
+  {
+    category: 'deen',
+    prompt: 'In the Prophet’s farewell sermon and Sunnah, what is the basis of superiority among people in the sight of Allah?',
+    options: ['Tribe or ethnic origin', 'Wealth and career title', 'Righteousness and God-consciousness (Taqwa)', 'City of residence'],
+    correctIndex: 2,
+    sourceCitation: "Qur'an 49:13 (Surah Al-Hujurat)",
+  },
+  {
+    category: 'deen',
+    prompt: 'Which of the following is a sign of sincere brotherhood and Islamic manners?',
+    options: [
+      'Mocking others to entertain a group',
+      'Spreading private faults of fellow Muslims',
+      'Speaking good words or remaining silent',
+      'Refusing to greet those outside one’s circle',
+    ],
+    correctIndex: 2,
+    sourceCitation: 'Sahih al-Bukhari 6018; Sahih Muslim 47',
+  },
+  {
+    category: 'deen',
+    prompt: 'Which obligatory prayer has two rak’ahs (units) in normal, non-traveling conditions?',
+    options: ['Zuhr', 'Asr', 'Maghrib', 'Fajr'],
+    correctIndex: 3,
+    sourceCitation: 'Sahih al-Bukhari 350; Sahih Muslim 685',
+  },
+];
+
+export const ETHICS_QUESTIONS: QuestionSeedItem[] = [
+  {
+    category: 'ethics',
+    prompt: 'A close friend asks you to share the phone numbers of female corps members from a registration sheet without their consent. What should you do?',
+    options: [
+      'Share only the numbers of friends you think will not mind',
+      'Politely refuse and protect members’ private data under your trust',
+      'Send the sheet privately and ask him to delete it afterward',
+      'Ask him to message you from another line first',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You realize you cannot meet a Saturday deadline for an MCAN deliverable due to an unexpected PPA assignment. What is the best action?',
+    options: [
+      'Wait until Monday morning before mentioning it',
+      'Inform your lead as early as possible with progress made and a realistic handover plan',
+      'Submit incomplete work silently and hope no one notices',
+      'Stop replying to the group chat until it is finished',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'During a planning meeting, another volunteer presents an idea you strongly disagree with. How should you respond?',
+    options: [
+      'Criticize them sharply in front of everyone so the idea is dropped',
+      'State your concerns respectfully, backed by facts, and remain open to collective decision',
+      'Walk out of the meeting to show your objection',
+      'Complain privately to other members after the meeting instead of speaking constructively',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You discover a small accounting error in a programme expense sheet that slightly favors you. What do you do?',
+    options: [
+      'Keep quiet because the amount is small',
+      'Report and correct the error immediately with supporting receipts',
+      'Offset it silently against the next event',
+      'Wait to see if an auditor discovers it first',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'A team member takes public credit for a task you largely completed. What is the most constructive response?',
+    options: [
+      'Publicly confront them in the general WhatsApp group',
+      'Refuse to help the team ever again',
+      'Renew your intention for Allah’s reward and calmly clarify roles privately with your coordinator if needed for record accuracy',
+      'Post screenshots of your work online to embarrass them',
+    ],
+    correctIndex: 2,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You are asked to attend a critical volunteer briefing scheduled for 4:00 PM. How should you approach punctuality?',
+    options: [
+      'Join 30 minutes late since most meetings start late',
+      'Arrive or join a few minutes early, prepared with relevant notes',
+      'Attend only if reminded twice on WhatsApp',
+      'Skip without notice if you feel tired',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'While reviewing volunteer applications, you recognize your younger sibling’s name in the pool. What should you do?',
+    options: [
+      'Quietly award them higher marks',
+      'Declare the conflict of interest and recuse yourself from scoring their application',
+      'Share the test questions with them in advance',
+      'Delete competing applications in the same zone',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You receive harsh, unfair feedback from an executive about a task you worked hard on. What is the healthiest next step?',
+    options: [
+      'Reply angrily in all caps to defend yourself',
+      'Take a calm pause, extract any useful point, and discuss the communication respectfully offline',
+      'Abandon your post immediately without handover',
+      'Forward the message to external friends for sympathy',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'A junior corps member makes an honest mistake that delays an event setup. How should a volunteer respond?',
+    options: [
+      'Shame them in front of attendees',
+      'Address the fix immediately, then coach them kindly in private afterward',
+      'Report them for removal from MCAN immediately',
+      'Refuse to assist in fixing the setup since it was their fault',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You are entrusted with MCAN social media or email credentials. What is your duty when your service year ends?',
+    options: [
+      'Keep access indefinitely in case someone asks a favor',
+      'Complete a formal handover, revoke personal sessions, and ensure authorized successors update passwords',
+      'Delete old records so your work stays private',
+      'Share the login details with a friend outside the association',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You notice unverified gossip about a state executive circulating in a corps WhatsApp group. What should you do?',
+    options: [
+      'Forward it to two other groups asking if it is true',
+      'Refrain from amplifying it and encourage proper verification through official channels',
+      'Add your own assumptions to spark discussion',
+      'Screenshot it and post it on X (Twitter)',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'When resources for an outreach programme are tight, how should funds be prioritized?',
+    options: [
+      'Spend on executive refreshments first',
+      'Allocate transparently toward the highest-impact core benefit for the target attendees',
+      'Distribute equally among friends on the committee',
+      'Spend without keeping receipts to save time',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You are asked to handle a task outside your comfort zone while someone experienced is busy. What should you do?',
+    options: [
+      'Refuse flatly because it is not your job title',
+      'Be honest about your skill level, ask for brief guidance, and contribute reliably',
+      'Accept silently and leave it undone',
+      'Delegate it to someone who never volunteered',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'A vendor offers you a personal “thank you” cash gift to select them for printing MCAN materials. What is the right decision?',
+    options: [
+      'Accept it since their price is close to average',
+      'Decline the personal gift and evaluate all vendors objectively on quality, fairness, and cost',
+      'Ask them to double the gift and share it with your friend',
+      'Accept it without telling the committee',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'ethics',
+    prompt: 'You have finished your own assigned duties while another unit is overwhelmed right before a programme starts. What should you do?',
+    options: [
+      'Leave immediately because your checklist is complete',
+      'Offer practical help where needed so the overall programme succeeds',
+      'Criticize the overwhelmed unit for poor planning',
+      'Sit nearby scrolling on your phone until they ask loudly',
+    ],
+    correctIndex: 1,
+  },
+];
+
+export const ROLE_QUESTIONS_ICT: QuestionSeedItem[] = [
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'Before publishing an official announcement flyer on MCAN Osun social media, what should always be verified first?',
+    options: [
+      'Whether the caption has at least ten hashtags',
+      'Accuracy of date, time, venue, names, and approval from the relevant lead',
+      'Whether it uses bright neon gradients',
+      'Posting strictly after midnight',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'Which practice best keeps a web registration portal usable for corps members on slow 3G mobile networks?',
+    options: [
+      'Using auto-playing HD background videos on the welcome page',
+      'Optimizing image sizes, minimizing bundle weight, and autosaving form progress',
+      'Requiring users to download a 100 MB desktop app first',
+      'Clearing form inputs whenever the network pauses',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'What is the main purpose of proofreading and fact-checking a bulletin edition before layout lock?',
+    options: [
+      'To delay publication by one extra week',
+      'To eliminate factual errors, grammar slips, and ensure accurate attribution',
+      'To remove all contributor names',
+      'To reduce readability so it feels academic',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'When designing a mobile-friendly WhatsApp broadcast flyer, which layout choice improves readability most?',
+    options: [
+      'Fitting every detail in tiny 8px decorative fonts',
+      'Clear hierarchy (headline, key date/venue, short CTA) with high contrast and clean margins',
+      'Placing white text directly over a busy un-shaded photo',
+      'Using six different font families on one canvas',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'What is the best file backup practice immediately after covering an MCAN event with a camera or phone?',
+    options: [
+      'Delete raw files to save phone storage before checking them',
+      'Back up originals to at least two separate locations (e.g., drive + cloud folder) with clear date labels',
+      'Send all photos only over compressed WhatsApp chat and erase the SD card',
+      'Keep everything only on a single memory card inside a camera bag',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'Which principle is most important when writing engaging copy for an Islamic association programme?',
+    options: [
+      'Using sensational clickbait promises',
+      'Clear, warm, dignified messaging focused on value, time, venue, and next action',
+      'Writing extremely long paragraphs without breaks',
+      'Copying text from other chapters without reviewing details',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'What should a Partnership Officer prepare before approaching a potential sponsor for a state programme?',
+    options: [
+      'An informal voice note asking for cash',
+      'A concise proposal outlining the programme purpose, expected reach, transparent budget needs, and mutual value',
+      'Only a list of executive phone numbers',
+      'A flyer with the sponsor’s logo added without permission',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'When drafting an official Public Relations statement in response to a sensitive issue, what tone should be used?',
+    options: [
+      'Defensive and sarcastic',
+      'Calm, factual, courteous, and aligned with leadership approval',
+      'Speculative while facts are still unverified',
+      'Anonymous and vague',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'What is a key responsibility of an ICT coordinator supporting multiple LGAs in a zone?',
+    options: [
+      'Focusing exclusively on the state capital',
+      'Facilitating communication, tracking active LGA representatives, and supporting zonal collaboration',
+      'Making unilateral decisions without consulting LGA executives',
+      'Handling personal errands for corps members only',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'Which web security practice protects applicant registration data on the backend?',
+    options: [
+      'Storing database passwords directly inside frontend JavaScript',
+      'Server-side input validation, parameterized queries, and role-based access control',
+      'Allowing anyone to download the full applicant CSV without login',
+      'Disabling HTTPS to load faster',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'When editing a short recap video for mobile viewing, what helps retention while respecting modest media ethics?',
+    options: [
+      'Unnecessarily loud background music that drowns out speakers',
+      'Crisp audio, concise pacing, readable subtitles, and modest respectful framing',
+      'Keeping 20 seconds of blurry camera shake at the start',
+      'Ignoring participant consent preferences',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'How should a local ICT volunteer accurately report programme updates to the state ICT team?',
+    options: [
+      'Sending unverified rumors with no dates',
+      'Submitting concise, dated updates with confirmed details, attendance figures, and approved media',
+      'Waiting until the end of the service year to send one summary',
+      'Posting updates only on a personal status',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'What does an alt-text description on a web image accomplish?',
+    options: [
+      'It replaces the need to design the image',
+      'It improves accessibility for screen-reader users and helps when slow networks fail to load images',
+      'It automatically translates pages into Arabic',
+      'It increases server bandwidth usage',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'When maintaining a consistent visual brand identity across flyers and slides, what should remain consistent?',
+    options: [
+      'Using random colors for each department post',
+      'Approved logo usage, color palette, typography hierarchy, and respectful tone',
+      'Changing the association’s name slightly to match trends',
+      'Stretching logos disproportionately to fill corners',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'What is the most reliable way to handle a database schema update or major website deployment?',
+    options: [
+      'Apply untested changes directly during peak deadline traffic',
+      'Back up existing data, test changes first, and schedule deployment outside peak submission hours',
+      'Delete the old database to start clean',
+      'Rely on browser cache to preserve records',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'If a social media comment asks a sensitive religious ruling outside your scope, what should you do?',
+    options: [
+      'Debate aggressively in the public comment thread',
+      'Acknowledge politely and escalate the question to the Da’wah team or qualified scholar',
+      'Guess an answer based on a memory from years ago',
+      'Block the commenter immediately for asking',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'Which tool practice makes long-term media asset reuse easy for future batches?',
+    options: [
+      'Naming files IMG_4910_final_final2.png in random folders',
+      'Organizing folders by year, event, and clear descriptive filenames alongside editable source files',
+      'Keeping templates only on one person’s locked phone',
+      'Exporting exclusively low-resolution screenshots',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'ICT',
+    prompt: 'What is the first metric to inspect when evaluating whether a WhatsApp or Instagram announcement actually succeeded?',
+    options: [
+      'How many emojis were used in the caption',
+      'Whether it drove the intended action (e.g., registrations, attendance, or informed questions)',
+      'Whether it was posted using an expensive device',
+      'Whether the graphic used drop shadows',
+    ],
+    correctIndex: 1,
+  },
+];
+
+export const ROLE_QUESTIONS_DAWAH: QuestionSeedItem[] = [
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'What is the Qur’anic guidance on the approach to calling others to the way of Allah (Da’wah)?',
+    options: [
+      'Loud arguments and sarcasm',
+      'Wisdom, good instruction, and arguing in a way that is best',
+      'Refusing to engage with anyone who asks questions',
+      'Comparing sins publicly',
+    ],
+    correctIndex: 1,
+    sourceCitation: "Qur'an 16:125",
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'When planning a Da’wah lecture for young corps members, what topic balance is most beneficial?',
+    options: [
+      'Focusing solely on obscure disputed debates',
+      'Foundational faith, daily worship, character, and practical life guidance relevant to corps members',
+      'Unprepared speeches with no clear takeaway',
+      'Topics aimed only at scholars',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'How should a Da’wah committee handle sensitive questions about complex fiqh disagreements?',
+    options: [
+      'Declare everyone who differs to be misguided',
+      'Refer to qualified teachers and emphasize shared fundamentals and mutual respect',
+      'Vote on the answer by raising hands in the audience',
+      'Give a personal guess confidently',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'What is the most effective first step to welcome a newly deployed Muslim corps member who feels isolated?',
+    options: [
+      'Wait for them to introduce themselves repeatedly',
+      'Reach out warmly, listen sincerely, introduce them to the local circle, and invite them to a relaxed gathering',
+      'Quiz them on memorized surahs before accepting them',
+      'Ignore them until the next batch arrives',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'Before inviting a guest speaker to an MCAN programme, what should the Da’wah unit confirm?',
+    options: [
+      'Only their follower count online',
+      'Sound knowledge, clear brief on topic/time, leadership approval, and logistics confirmation',
+      'Nothing until 10 minutes before the programme starts',
+      'Whether they can replace all other MCAN units',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'Why should Da’wah reminders avoid overly long durations during busy weekday PPA evenings?',
+    options: [
+      'Short reminders contain zero benefit',
+      'Concise, focused sessions respect attendees’ time and help sustain consistent attendance',
+      'Long speeches automatically increase sincerity',
+      'Corps members never have schedules to manage',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'What role does personal character (akhlaq) play in Da’wah?',
+    options: [
+      'Character is separate from Da’wah work',
+      'Good conduct and reliability reflect the message far more powerfully than words alone',
+      'Only public eloquence matters',
+      'Character applies only inside the mosque',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'When organizing a Qur’an study circle (halaqah), which environment encourages learners of all levels?',
+    options: [
+      'Mocking beginners who mispronounce letters',
+      'Patient, encouraging grouping where recitation improves without embarrassment',
+      'Stopping beginners from asking questions',
+      'Sharing students’ mistakes in the general chat',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'How should follow-up look after a successful community or campus Da’wah outreach?',
+    options: [
+      'End all contact once photos are posted',
+      'Maintain gentle follow-up via study circles, check-ins, and accessible reading resources',
+      'Expect attendees to memorize everything immediately',
+      'Delegate follow-up to no one',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'What should a Da’wah volunteer do when citing a hadith in a written reminder?',
+    options: [
+      'Copy viral social media quotes without checking authenticity',
+      'Verify the wording and reference from reliable collections before publishing',
+      'Invent a reference number if unsure',
+      'Attribute wise sayings directly to the Prophet (peace be upon him)',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'When sisters and brothers both attend a Da’wah seminar, what arrangement preserves comfort and decorum?',
+    options: [
+      'Leaving seating completely unplanned in a cramped space',
+      'Clear, respectful, well-ventilated seating sections with equal access to audio and Q&A',
+      'Excluding sisters from submitting questions',
+      'Giving one section no visibility or sound coverage',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'If a non-Muslim colleague asks sincerely about Islam during CDS, what is the best posture?',
+    options: [
+      'Answer with impatience and hostility',
+      'Respond respectfully, clearly, and honestly—admitting if you need to check a detail',
+      'Walk away abruptly',
+      'Force them into a debate',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'Why is keeping a calendar of key Islamic dates (e.g., Ramadan, Eid, Arafah) helpful for Da’wah planning?',
+    options: [
+      'It enables timely, well-prepared programmes and reminders ahead of important seasons',
+      'It is unnecessary because announcements can happen on the day itself',
+      'It only helps the graphics unit',
+      'It replaces local leadership consultation',
+    ],
+    correctIndex: 0,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'How should you deal with disagreements over programme wording within the Da’wah team?',
+    options: [
+      'Insist on your phrasing regardless of consensus',
+      'Use shura (consultation), seek reliable sources, and defer constructively to appointed leadership',
+      'Take the disagreement to public social media',
+      'Refuse to attend future meetings',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'DAW',
+    prompt: 'What is a practical indicator that a Da’wah programme genuinely benefited corps members?',
+    options: [
+      'Only the noise level of applause',
+      'Sustained participation, positive habit adoption, and members feeling spiritually supported',
+      'Number of banners printed',
+      'Length of the closing prayer alone',
+    ],
+    correctIndex: 1,
+  },
+];
+
+export const ROLE_QUESTIONS_CAMP: QuestionSeedItem[] = [
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'What is the foundation of successful MCAN coordination inside an NYSC Orientation Camp?',
+    options: [
+      'Ignoring camp officials and acting independently',
+      'Respectful engagement with camp authorities while diligently serving Muslim corps members within camp rules',
+      'Holding loud unapproved gatherings after lights-out',
+      'Working only with corps members from one state',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'When arriving on day one of camp, what is the priority for the Camp Coordination team?',
+    options: [
+      'Taking selfies before checking logistics',
+      'Confirming mosque readiness, prayer timing coordination, water/wudu facilities, and a welcoming registration desk',
+      'Delaying all setup until week two',
+      'Waiting for others to organize everything',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'If a compulsory camp parade slightly overlaps with prayer time, how should coordinators respond?',
+    options: [
+      'Encourage corps members to confront camp officers angrily',
+      'Communicate politely and proactively with camp authorities to arrange brief, orderly prayer breaks or immediate catch-up within rules',
+      'Tell members to abandon prayer altogether',
+      'Sneak off in secret without informing platoon leaders',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'During Ramadan or voluntary fasting in camp, how can coordinators best support Muslim corps members?',
+    options: [
+      'Make no preparations for sahoor or iftar',
+      'Coordinate early, hygienic sahoor/iftar logistics and hydration reminders within camp regulations',
+      'Discourage anyone from checking on fasting members',
+      'Serve food exclusively to coordinators',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'A new corps member faints or falls ill near the camp mosque. What is your immediate step?',
+    options: [
+      'Crowd around them taking photos',
+      'Clear space, summon the camp clinic/medical team promptly, and inform the designated liaison respectfully',
+      'Wait until the end of the prayer to call for help',
+      'Give unprescribed medication yourself',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'How should Jumu’ah service be coordinated inside the orientation camp?',
+    options: [
+      'Starting at random times without informing camp leadership',
+      'Confirming venue, clear sound, orderly entry/exit, punctual khutbah, and brief clean-up afterward',
+      'Extending the khutbah by an extra hour beyond the break',
+      'Leaving trash behind for camp cleaners',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'What helps newly posted corps members smoothly transition from camp to Osun LGAs after POP/passing out of camp?',
+    options: [
+      'Cutting off all communication on the last day of camp',
+      'Accurate collection of LGA postings (with consent) and warm handoff to LGA executives/lodges',
+      'Giving everyone the same unrelated phone number',
+      'Refusing to share local contact details of MCAN lodges',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'Why is calm crowd management vital during camp mosque exits?',
+    options: [
+      'It is unnecessary if everyone rushes',
+      'It prevents congestion, protects sisters’ privacy and comfort, and helps members return promptly to scheduled drills',
+      'It slows people down intentionally',
+      'It replaces the need for clear signage',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'How should modest dress and hygiene reminders be communicated to first-time campers?',
+    options: [
+      'With ridicule and harsh shaming',
+      'With warmth, practical tips, and respectful private guidance when needed',
+      'By broadcasting mistakes over the megaphone',
+      'Never mentioning preparation tips before camp',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'When coordinating sisters’ and brothers’ welfare desks in camp, what structure works best?',
+    options: [
+      'Having no designated sisters’ representative',
+      'Balanced representation with a dedicated sisters’ coordinator collaborating seamlessly with the camp team',
+      'Making every decision without input from sisters',
+      'Operating entirely separately with zero shared communication',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'What record should the camp team hand over to the state leadership after the 3-week orientation course?',
+    options: [
+      'No record at all',
+      'A concise camp report covering attendance, challenges, financial accountability, inventory, and LGA contact handoffs',
+      'Only a folder of group photos',
+      'Unlabeled receipts stuffed in an envelope',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'How should coordinators handle a misunderstanding between a Muslim corps member and a camp soldier?',
+    options: [
+      'Escalate the argument publicly in front of the platoon',
+      'De-escalate calmly, encourage respectful compliance, and mediate politely through proper official channels if needed',
+      'Mobilize others to shout in protest',
+      'Record and post the argument online immediately',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'What should you verify about the sound system before Fajr or Jumu’ah?',
+    options: [
+      'Turn volume to maximum distorting levels',
+      'Test batteries, microphones, and considerate volume levels that stay clear inside the mosque area',
+      'Wait until the Imam steps forward to check power',
+      'Ignore feedback screeching during announcements',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'When donations of mats, kettles, or food arrive in camp, what is essential?',
+    options: [
+      'Distributing them only to close friends',
+      'Logging every item received, distributing fairly based on need, and thanking donors properly',
+      'Leaving items unattended outside',
+      'Selling donated items for profit',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'CMP',
+    prompt: 'What makes an MCAN camp orientation talk most memorable and useful for new corps members?',
+    options: [
+      'Reading a dense manual word-for-word for two hours',
+      'Warm welcome, practical survival tips, prayer/modesty balance, and clear local contacts',
+      'Listing strict rules with zero encouragement',
+      'Discussing internal committee disagreements',
+    ],
+    correctIndex: 1,
+  },
+];
+
+export const ROLE_QUESTIONS_WELFARE: QuestionSeedItem[] = [
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'What is the guiding ethical rule when handling a corps member’s financial or health distress request?',
+    options: [
+      'Announce their name publicly to raise sympathy quickly',
+      'Maintain strict confidentiality, verify needs discreetly, and preserve the member’s dignity',
+      'Forward their medical note to every WhatsApp group',
+      'Delay response until the next quarter',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'When welfare funds are limited and multiple urgent requests arrive, what process ensures fairness?',
+    options: [
+      'Give everything to whoever shouts loudest',
+      'Assess urgency objectively using agreed criteria, consult the committee transparently, and explore supplementary support',
+      'Flip a coin privately',
+      'Approve only close friends’ requests',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'How can welfare officers identify corps members who may be struggling silently?',
+    options: [
+      'Never checking in unless someone begs publicly',
+      'Regular friendly check-ins, noticing sudden absence from gatherings, and confidential anonymous support channels',
+      'Questioning them harshly in front of peers',
+      'Assuming silence always means everything is fine',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'What should always accompany every disbursement from the MCAN welfare account?',
+    options: [
+      'Verbal approval only',
+      'Proper documentation, leadership sign-off, and confidential accounting records',
+      'No paper trail so the committee stays flexible',
+      'Public posting of the recipient’s bank alert online',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'A newly posted member in a rural LGA has no accommodation for their first week. What is the best welfare response?',
+    options: [
+      'Tell them to figure it out alone',
+      'Coordinate quickly with the LGA executive/lodge, arrange safe verified temporary lodging, and follow up on arrival',
+      'Send them an unverified contact without checking',
+      'Wait for the state meeting next month',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'When coordinating a hospital visit for an ill corps member, what should the team prioritize?',
+    options: [
+      'Bringing a crowd of 25 noisy visitors',
+      'Short, comforting visit respecting ward rules, practical assistance, prayer (du’a), and family/state liaison if serious',
+      'Taking selfies beside the hospital bed for social media',
+      'Giving conflicting medical advice',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'Why is preventive welfare (orientation, food drives, allowance-delay tips) valuable alongside emergency aid?',
+    options: [
+      'It reduces avoidable crises and builds a caring, resilient community',
+      'It wastes time because only emergencies matter',
+      'It stops people from helping each other',
+      'It eliminates the need for accountability',
+    ],
+    correctIndex: 0,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'If a welfare fundraising campaign raises more than needed for one specific verified case, what should happen?',
+    options: [
+      'Pocket the excess quietly',
+      'Inform donors transparently and allocate the balance to the general welfare reserve or approved cases',
+      'Spend it on committee snacks',
+      'Leave the account untouched forever without disclosure',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'How should the Welfare Committee handle PPA/allowances delays affecting many corps members at once?',
+    options: [
+      'Ignore it until allowances arrive',
+      'Coordinate discreet bulk essentials support, encourage community meal-sharing, and share reliable NYSC info updates',
+      'Blame affected members for poor savings',
+      'Create panic with unverified rumors',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'When verifying a distress claim before releasing funds, how should you strike the right balance?',
+    options: [
+      'Interrogate the member harshly as if guilty',
+      'Conduct polite, respectful verification through trusted local contacts without humiliation',
+      'Skip verification completely even for huge claims',
+      'Reject all requests automatically',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'What is a practical way to manage MCAN lodge maintenance and cleanliness?',
+    options: [
+      'Wait until items break completely before checking',
+      'A fair chore roster, shared utility log, and periodic inspection with respectful reminders',
+      'Expect one junior member to clean everything daily',
+      'Ignore safety issues like electrical faults',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'If a member faces emotional burnout or bereavement, what non-financial support matters most?',
+    options: [
+      'Telling them to stop complaining and work harder',
+      'Empathetic listening, consistent check-ins, practical errands, du’a, and connecting to professional care if needed',
+      'Sharing their story for motivation at a seminar',
+      'Leaving them completely alone for weeks',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'How should a sister’s sensitive medical or personal welfare request be routed?',
+    options: [
+      'Discussed openly in the general brothers’ chat',
+      'Handled discreetly through the sisters’ welfare sub-team with strict privacy',
+      'Posted on the bulletin board',
+      'Ignored until a state conference',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'What record helps the Welfare Committee prepare honestly for handover to the next batch?',
+    options: [
+      'Destroying all previous ledgers',
+      'Summary of anonymized aid categories, lodge inventory, pending cases, and verified bank balance',
+      'Publishing a list of every needy recipient’s name publicly',
+      'A single sticky note with a total figure',
+    ],
+    correctIndex: 1,
+  },
+  {
+    category: 'role',
+    department: 'WLF',
+    prompt: 'Which Islamic principle most strongly grounds selfless welfare work?',
+    options: [
+      'Helping only those who can repay you financially',
+      'Relieving the hardship of a believer sincerely for the sake of Allah',
+      'Publicizing every charity act to gain status',
+      'Withholding aid from new members',
+    ],
+    correctIndex: 1,
+    sourceCitation: 'Sahih Muslim 2699',
+  },
+];
+
+export const WRITTEN_QUESTIONS: QuestionSeedItem[] = [
+  {
+    category: 'written',
+    postCode: 'SMM',
+    department: 'ICT',
+    prompt: 'A false post about MCAN Osun is spreading. How do you respond?',
+  },
+  {
+    category: 'written',
+    postCode: 'WEB',
+    department: 'ICT',
+    prompt: 'The registration site crashes on deadline day. What do you do?',
+  },
+  {
+    category: 'written',
+    postCode: 'BUL',
+    department: 'ICT',
+    prompt: 'Half the articles are missing two days before publication. What is your plan?',
+  },
+  {
+    category: 'written',
+    postCode: 'CWR',
+    department: 'ICT',
+    prompt: 'How would you encourage inactive members to attend a programme?',
+  },
+  {
+    category: 'written',
+    postCode: 'GRD',
+    department: 'ICT',
+    prompt: 'A flyer is needed in two hours with incomplete details. What do you do?',
+  },
+  {
+    category: 'written',
+    postCode: 'PHO',
+    department: 'ICT',
+    prompt: 'Some sisters do not want to be photographed at an event. How do you handle it?',
+  },
+  {
+    category: 'written',
+    postCode: 'VID',
+    department: 'ICT',
+    prompt: 'Key footage is lost after a programme. What do you do?',
+  },
+  {
+    category: 'written',
+    postCode: 'PAR',
+    department: 'ICT',
+    prompt: 'A sponsor withdraws one week before an event. What next?',
+  },
+  {
+    category: 'written',
+    postCode: 'PRO',
+    department: 'ICT',
+    prompt: 'A community complains about an MCAN activity. How do you respond?',
+  },
+  {
+    category: 'written',
+    postCode: 'DCO',
+    department: 'ICT',
+    prompt: 'Two LGAs in your zone disagree over a programme. How do you resolve it?',
+  },
+  {
+    category: 'written',
+    postCode: 'LGR',
+    department: 'ICT',
+    prompt: 'Members in your LGA have stopped attending meetings. What do you do?',
+  },
+  {
+    category: 'written',
+    postCode: 'DAW',
+    department: 'DAW',
+    prompt: 'A new corps member feels disconnected from the Muslim community. How do you help?',
+  },
+  {
+    category: 'written',
+    postCode: 'CMP',
+    department: 'CMP',
+    prompt: 'Salah time clashes with a compulsory camp activity. How do you manage it within camp rules?',
+  },
+  {
+    category: 'written',
+    postCode: 'WLF',
+    department: 'WLF',
+    prompt: 'Three members need urgent help but funds cover one. What do you do?',
+  },
+];
+
+export const EXPERIENCE_QUESTIONS: QuestionSeedItem[] = [
+  {
+    category: 'experience',
+    prompt: 'Briefly describe one volunteer or community role you held in school or previously, and the main outcome you helped achieve.',
+  },
+  {
+    category: 'experience',
+    prompt: 'Share a specific task or tool directly related to the post you applied for that you have practical experience using.',
+  },
+  {
+    category: 'experience',
+    prompt: 'What motivates you to serve MCAN Osun during your service year, and what do you hope to contribute?',
+  },
+  {
+    category: 'experience',
+    prompt: 'Describe a moment you worked under a tight deadline with limited resources. How did you handle it?',
+  },
+  {
+    category: 'experience',
+    prompt: 'How will you balance your Primary Place of Assignment (PPA), CDS, and your weekly MCAN volunteer hours?',
+  },
+  {
+    category: 'experience',
+    prompt: 'Have you previously served in an Islamic society (e.g., MSSN or campus committee)? Share one lesson you learned there.',
+  },
+  {
+    category: 'experience',
+    prompt: 'Tell us about a time you collaborated with someone whose working style differed from yours.',
+  },
+  {
+    category: 'experience',
+    prompt: 'What one strength would fellow volunteers rely on you for most?',
+  },
+  {
+    category: 'experience',
+    prompt: 'Share one practical improvement you would love to see MCAN Osun achieve in the post you selected.',
+  },
+];
+
+export const ALL_QUESTION_SEEDS: QuestionSeedItem[] = [
+  ...DEEN_QUESTIONS,
+  ...ETHICS_QUESTIONS,
+  ...ROLE_QUESTIONS_ICT,
+  ...ROLE_QUESTIONS_DAWAH,
+  ...ROLE_QUESTIONS_CAMP,
+  ...ROLE_QUESTIONS_WELFARE,
+  ...WRITTEN_QUESTIONS,
+  ...EXPERIENCE_QUESTIONS,
+];

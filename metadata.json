@@ -1,0 +1,6 @@
+{
+  "name": "MCAN Osun Volunteer Portal",
+  "description": "Mobile-first volunteer registration, timed assessment, registration slip, and role-based admin portal for the Muslim Corpers' Association of Nigeria (MCAN), Osun State Chapter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
