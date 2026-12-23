@@ -27,11 +27,11 @@ export async function ensureSequenceAndSeeds(): Promise<void> {
       .onConflictDoNothing();
   }
 
-  // 3. Posts catalog (idempotent by unique code)
-  for (const post of INITIAL_POSTS) {
-    await db
-      .insert(posts)
-      .values({
+  // 3. Posts catalog (single batched idempotent insert by unique code)
+  await db
+    .insert(posts)
+    .values(
+      INITIAL_POSTS.map((post) => ({
         code: post.code,
         name: post.name,
         department: post.department,
@@ -40,9 +40,9 @@ export async function ensureSequenceAndSeeds(): Promise<void> {
         genderRestriction: post.genderRestriction,
         isOpen: true,
         sortOrder: post.sortOrder,
-      })
-      .onConflictDoNothing({ target: posts.code });
-  }
+      })),
+    )
+    .onConflictDoNothing({ target: posts.code });
 
   // 4. Seed initial Super Admin email (uid binds on first verified Google Sign-In)
   const ownerEmail = (process.env['INITIAL_SUPER_ADMIN_EMAIL'] || INITIAL_SUPER_ADMIN_EMAIL)

@@ -1,8 +1,8 @@
+import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import * as dotenv from 'dotenv';
 import { z } from 'zod';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import * as XLSX from 'xlsx';
@@ -45,8 +45,6 @@ import {
   shuffleArray,
 } from './src/lib/assessmentEngine.ts';
 
-dotenv.config();
-
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '1mb' }));
@@ -71,13 +69,23 @@ async function ensureReady(): Promise<void> {
   await seedPromise;
 }
 
-app.use('/api', async (_req, res, next) => {
+app.get('/api/health', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.json({ ok: true });
+});
+
+app.use('/api', async (req, res, next) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   try {
     await ensureReady();
     next();
   } catch (err) {
-    console.error('Database initialization failed:', err);
+    console.error('Database initialization warning:', err);
+    // Allow read-only public config to still attempt querying an already-seeded DB
+    if (req.method === 'GET' && req.path === '/public/config') {
+      next();
+      return;
+    }
     res.status(503).json({ error: 'The portal is temporarily unavailable. Please try again shortly.' });
   }
 });

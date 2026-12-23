@@ -14,6 +14,7 @@ export default function App() {
   const [config, setConfig] = useState<PublicConfigResponse | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
   const [configError, setConfigError] = useState(false);
+  const [configErrorDetail, setConfigErrorDetail] = useState<string>('');
 
   // Candidate HMAC session token kept strictly in React memory (never persisted in localStorage/sessionStorage)
   const [candidateToken, setCandidateToken] = useState<string | null>(null);
@@ -36,26 +37,68 @@ export default function App() {
   const loadConfig = useCallback(async () => {
     setConfigLoading(true);
     setConfigError(false);
-    for (let attempt = 0; attempt < 2; attempt++) {
+    setConfigErrorDetail('');
+    let lastError = 'Network error while reaching the server.';
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 20000);
       try {
-        const res = await fetch('/api/public/config', { cache: 'no-store' });
-        if (res.ok) {
-          const data = (await res.json()) as PublicConfigResponse;
-          if (Array.isArray(data?.posts)) {
-            setConfig(data);
-            setConfigError(false);
-            setConfigLoading(false);
-            return;
+        const res = await fetch('/api/public/config', {
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        window.clearTimeout(timeoutId);
+
+        const contentType = res.headers.get('content-type') || '';
+        const rawText = await res.text();
+        let parsed: (PublicConfigResponse & { error?: string }) | null = null;
+        if (rawText && contentType.includes('application/json')) {
+          try {
+            parsed = JSON.parse(rawText) as PublicConfigResponse & { error?: string };
+          } catch {
+            parsed = null;
           }
         }
-      } catch {
-        // Retry once on brief network blips
+
+        if (res.ok && parsed && Array.isArray(parsed.posts)) {
+          setConfig(parsed);
+          setConfigError(false);
+          setConfigErrorDetail('');
+          setConfigLoading(false);
+          return;
+        }
+
+        if (!res.ok) {
+          lastError = parsed?.error
+            ? `HTTP ${res.status}: ${parsed.error}`
+            : `HTTP ${res.status} (${res.statusText || 'request failed'})`;
+        } else if (!contentType.includes('application/json')) {
+          lastError = 'Server returned a web page instead of post data. Please open the app directly and sign in if prompted.';
+        } else {
+          lastError = 'Received incomplete post data from server.';
+        }
+      } catch (err) {
+        window.clearTimeout(timeoutId);
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          lastError = 'Request timed out while waking the database.';
+        } else if (err instanceof Error && err.message) {
+          lastError = err.message;
+        } else {
+          lastError = 'Network error while reaching the server.';
+        }
       }
-      if (attempt === 0) {
-        await new Promise((resolve) => setTimeout(resolve, 600));
+
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 800 : 1600));
       }
     }
+
+    console.error('Failed to load /api/public/config:', lastError);
     setConfigError(true);
+    setConfigErrorDetail(lastError);
     setConfigLoading(false);
   }, []);
 
@@ -122,6 +165,7 @@ export default function App() {
             config={config}
             configLoading={configLoading}
             configError={configError}
+            configErrorDetail={configErrorDetail}
             onRetryConfig={loadConfig}
             onRegistered={(token) => handleCandidateAuth(token)}
             onGoResume={() => handleNavigate('resume')}

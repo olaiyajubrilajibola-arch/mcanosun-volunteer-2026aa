@@ -69,6 +69,7 @@ interface RegistrationWizardProps {
   config: PublicConfigResponse | null;
   configLoading?: boolean;
   configError?: boolean;
+  configErrorDetail?: string;
   onRetryConfig?: () => void;
   onRegistered: (token: string, volunteerNumber: string) => void;
   onGoResume: () => void;
@@ -78,6 +79,7 @@ export function RegistrationWizard({
   config,
   configLoading = false,
   configError = false,
+  configErrorDetail = '',
   onRetryConfig,
   onRegistered,
   onGoResume,
@@ -811,6 +813,7 @@ export function RegistrationWizard({
               value={form.firstChoicePostId}
               loading={configLoading}
               loadError={configError || (!configLoading && !config)}
+              loadErrorDetail={configErrorDetail}
               onRetry={onRetryConfig}
               defaultOpen={form.firstChoicePostId === null}
               onChange={(id) => {
@@ -897,6 +900,7 @@ export function RegistrationWizard({
               clearLabel="No second choice"
               loading={configLoading}
               loadError={configError || (!configLoading && !config)}
+              loadErrorDetail={configErrorDetail}
               onRetry={onRetryConfig}
               onChange={(id) => {
                 setForm((prev) => ({
