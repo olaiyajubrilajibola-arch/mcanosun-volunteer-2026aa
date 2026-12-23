@@ -107,6 +107,8 @@ export default function App() {
         {view === 'apply' && (
           <RegistrationWizard
             config={config}
+            configLoading={configLoading}
+            onRetryConfig={loadConfig}
             onRegistered={(token) => handleCandidateAuth(token)}
             onGoResume={() => handleNavigate('resume')}
           />

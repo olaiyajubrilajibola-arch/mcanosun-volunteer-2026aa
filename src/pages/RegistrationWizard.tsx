@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Save } from 'lucide-react';
-import type { PublicConfigResponse, PublicPost } from '../types/api.ts';
+import type { PublicConfigResponse } from '../types/api.ts';
+import { PostDropdown } from '../components/PostDropdown.tsx';
 import {
   ALL_LGAS,
   AREAS_OF_INTEREST_OPTIONS,
-  DEPARTMENT_NAMES,
   getZoneForLga,
   isValidHttpUrl,
   normalizeNigerianPhone,
@@ -67,16 +67,39 @@ const DEFAULT_DRAFT: DraftFormState = {
 
 interface RegistrationWizardProps {
   config: PublicConfigResponse | null;
+  configLoading?: boolean;
+  onRetryConfig?: () => void;
   onRegistered: (token: string, volunteerNumber: string) => void;
   onGoResume: () => void;
 }
 
-export function RegistrationWizard({ config, onRegistered, onGoResume }: RegistrationWizardProps) {
+export function RegistrationWizard({
+  config,
+  configLoading = false,
+  onRetryConfig,
+  onRegistered,
+  onGoResume,
+}: RegistrationWizardProps) {
   const [form, setForm] = useState<DraftFormState>(() => {
     try {
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (saved) {
-        return { ...DEFAULT_DRAFT, ...JSON.parse(saved) } as DraftFormState;
+        const parsed = JSON.parse(saved) as Partial<DraftFormState>;
+        return {
+          ...DEFAULT_DRAFT,
+          ...parsed,
+          step: parsed.step === 2 || parsed.step === 3 ? parsed.step : 1,
+          areasOfInterest: Array.isArray(parsed.areasOfInterest) ? parsed.areasOfInterest : [],
+          skills: Array.isArray(parsed.skills) ? parsed.skills : [],
+          firstChoicePostId:
+            typeof parsed.firstChoicePostId === 'number' && Number.isInteger(parsed.firstChoicePostId)
+              ? parsed.firstChoicePostId
+              : null,
+          secondChoicePostId:
+            typeof parsed.secondChoicePostId === 'number' && Number.isInteger(parsed.secondChoicePostId)
+              ? parsed.secondChoicePostId
+              : null,
+        };
       }
     } catch {
       // Ignore storage errors
@@ -106,7 +129,7 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
     [form.whatsapp],
   );
 
-  const posts = config?.posts ?? [];
+  const posts = useMemo(() => config?.posts ?? [], [config?.posts]);
   const eligiblePosts = useMemo(() => {
     return posts.filter((p) => {
       if (p.genderRestriction === 'male' && form.gender === 'female') return false;
@@ -115,14 +138,56 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
     });
   }, [posts, form.gender]);
 
-  const groupedPosts = useMemo(() => {
-    const groups: Record<string, PublicPost[]> = {};
-    for (const p of eligiblePosts) {
-      if (!groups[p.department]) groups[p.department] = [];
-      groups[p.department].push(p);
-    }
-    return groups;
-  }, [eligiblePosts]);
+  // Clear stale, removed, duplicate, or gender-incompatible post selections saved in localStorage
+  useEffect(() => {
+    if (!config || posts.length === 0) return;
+    setForm((prev) => {
+      let changed = false;
+      let nextFirstId = prev.firstChoicePostId;
+      let nextFirstZone = prev.firstChoiceZone;
+      let nextFirstLga = prev.firstChoiceLga;
+      let nextSecondId = prev.secondChoicePostId;
+      let nextSecondZone = prev.secondChoiceZone;
+      let nextSecondLga = prev.secondChoiceLga;
+
+      if (nextFirstId !== null) {
+        const p1 = posts.find((p) => p.id === nextFirstId);
+        const incompatible =
+          !p1 || (p1.genderRestriction !== 'any' && prev.gender && p1.genderRestriction !== prev.gender);
+        if (incompatible) {
+          nextFirstId = null;
+          nextFirstZone = '';
+          nextFirstLga = '';
+          changed = true;
+        }
+      }
+
+      if (nextSecondId !== null) {
+        const p2 = posts.find((p) => p.id === nextSecondId);
+        const incompatible =
+          !p2 ||
+          (p2.genderRestriction !== 'any' && prev.gender && p2.genderRestriction !== prev.gender) ||
+          (nextFirstId !== null && nextSecondId === nextFirstId && !p2.requiresZone && !p2.requiresLga);
+        if (incompatible) {
+          nextSecondId = null;
+          nextSecondZone = '';
+          nextSecondLga = '';
+          changed = true;
+        }
+      }
+
+      if (!changed) return prev;
+      return {
+        ...prev,
+        firstChoicePostId: nextFirstId,
+        firstChoiceZone: nextFirstZone,
+        firstChoiceLga: nextFirstLga,
+        secondChoicePostId: nextSecondId,
+        secondChoiceZone: nextSecondZone,
+        secondChoiceLga: nextSecondLga,
+      };
+    });
+  }, [config, posts, form.gender]);
 
   const firstPost = posts.find((p) => p.id === form.firstChoicePostId) ?? null;
   const secondPost = posts.find((p) => p.id === form.secondChoicePostId) ?? null;
@@ -186,6 +251,19 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
     }
     if (secondPost) {
       if (!secondPost.available) return `${secondPost.name} is currently unavailable.`;
+      if (secondPost.genderRestriction === 'male' && form.gender !== 'male') {
+        return `${secondPost.name} is for brothers only.`;
+      }
+      if (secondPost.genderRestriction === 'female' && form.gender !== 'female') {
+        return `${secondPost.name} is for sisters only.`;
+      }
+      if (
+        secondPost.id === firstPost.id &&
+        form.secondChoiceZone === form.firstChoiceZone &&
+        form.secondChoiceLga === form.firstChoiceLga
+      ) {
+        return 'Your second choice must be different from your first choice.';
+      }
       if (secondPost.requiresZone && !form.secondChoiceZone) {
         return `Select a Zone (A–E) for your second choice (${secondPost.name}).`;
       }
@@ -688,41 +766,36 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
       {form.step === 2 && (
         <div className="space-y-6 rounded-2xl border border-[#D7E0D9] bg-white p-5 sm:p-8">
           <div>
-            <label htmlFor="firstChoice" className="block text-sm font-semibold text-[#0C2217]">
-              First Choice Post (Determines Your Assessment) *
-            </label>
-            <select
+            <PostDropdown
               id="firstChoice"
-              value={form.firstChoicePostId ?? ''}
-              onChange={(e) => {
-                const id = e.target.value ? Number(e.target.value) : null;
-                setForm((prev) => ({
-                  ...prev,
-                  firstChoicePostId: id,
-                  firstChoiceZone: '',
-                  firstChoiceLga: '',
-                }));
+              label="First Choice Post (Determines Your Assessment) *"
+              placeholder="Select your first choice post"
+              posts={eligiblePosts}
+              value={form.firstChoicePostId}
+              loading={configLoading}
+              loadError={!configLoading && !config}
+              onRetry={onRetryConfig}
+              onChange={(id) => {
+                setForm((prev) => {
+                  const selected = posts.find((p) => p.id === id) ?? null;
+                  const clearDuplicateSecond =
+                    id !== null &&
+                    prev.secondChoicePostId === id &&
+                    !selected?.requiresZone &&
+                    !selected?.requiresLga;
+                  return {
+                    ...prev,
+                    firstChoicePostId: id,
+                    firstChoiceZone: '',
+                    firstChoiceLga: '',
+                    secondChoicePostId: clearDuplicateSecond ? null : prev.secondChoicePostId,
+                    secondChoiceZone: clearDuplicateSecond ? '' : prev.secondChoiceZone,
+                    secondChoiceLga: clearDuplicateSecond ? '' : prev.secondChoiceLga,
+                  };
+                });
                 setError('');
               }}
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#C6D2C9] bg-[#FAFBF9] px-4 text-base text-[#0C2217] focus:border-[#0D6E3F] focus:bg-white focus:outline-none"
-            >
-              <option value="">Select your first choice post</option>
-              {Object.entries(groupedPosts).map(([dept, deptPosts]) => (
-                <optgroup
-                  key={dept}
-                  label={DEPARTMENT_NAMES[dept as keyof typeof DEPARTMENT_NAMES] ?? dept}
-                >
-                  {deptPosts.map((p) => (
-                    <option key={p.id} value={p.id} disabled={!p.available}>
-                      {p.name}
-                      {p.genderRestriction === 'male' ? ' (Brothers only)' : ''}
-                      {p.genderRestriction === 'female' ? ' (Sisters only)' : ''}
-                      {!p.isOpen ? ' — Closed' : p.limitReached ? ' — Limit reached' : ''}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            />
 
             {firstPost?.requiresZone && (
               <div className="mt-4">
@@ -733,7 +806,7 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
                   id="firstZone"
                   value={form.firstChoiceZone}
                   onChange={(e) => updateField('firstChoiceZone', e.target.value)}
-                  className="mt-1.5 h-12 w-full rounded-xl border border-[#C6D2C9] bg-[#FAFBF9] px-4 text-base text-[#0C2217]"
+                  className="mt-1.5 h-12 w-full rounded-xl border border-[#C6D2C9] bg-[#FAFBF9] px-4 text-base text-[#0C2217] focus:border-[#0D6E3F] focus:bg-white focus:outline-none"
                 >
                   <option value="">Choose Zone A–E</option>
                   {ZONES.map((z) => (
@@ -754,7 +827,7 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
                   id="firstLga"
                   value={form.firstChoiceLga}
                   onChange={(e) => updateField('firstChoiceLga', e.target.value)}
-                  className="mt-1.5 h-12 w-full rounded-xl border border-[#C6D2C9] bg-[#FAFBF9] px-4 text-base text-[#0C2217]"
+                  className="mt-1.5 h-12 w-full rounded-xl border border-[#C6D2C9] bg-[#FAFBF9] px-4 text-base text-[#0C2217] focus:border-[#0D6E3F] focus:bg-white focus:outline-none"
                 >
                   <option value="">Choose one of 30 Osun LGAs</option>
                   {ZONES.map((z) => (
@@ -772,14 +845,22 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
           </div>
 
           <div className="border-t border-[#E3EAE4] pt-6">
-            <label htmlFor="secondChoice" className="block text-sm font-semibold text-[#0C2217]">
-              Second Choice Post <span className="font-normal text-[#43574C]">(Optional)</span>
-            </label>
-            <select
+            <PostDropdown
               id="secondChoice"
-              value={form.secondChoicePostId ?? ''}
-              onChange={(e) => {
-                const id = e.target.value ? Number(e.target.value) : null;
+              label="Second Choice Post (Optional)"
+              placeholder="No second choice"
+              posts={eligiblePosts}
+              value={form.secondChoicePostId}
+              disabledPostId={
+                firstPost && !firstPost.requiresZone && !firstPost.requiresLga ? firstPost.id : null
+              }
+              disabledReason="1st choice"
+              allowClear
+              clearLabel="No second choice"
+              loading={configLoading}
+              loadError={!configLoading && !config}
+              onRetry={onRetryConfig}
+              onChange={(id) => {
                 setForm((prev) => ({
                   ...prev,
                   secondChoicePostId: id,
@@ -788,23 +869,7 @@ export function RegistrationWizard({ config, onRegistered, onGoResume }: Registr
                 }));
                 setError('');
               }}
-              className="mt-1.5 h-12 w-full rounded-xl border border-[#C6D2C9] bg-[#FAFBF9] px-4 text-base text-[#0C2217] focus:border-[#0D6E3F] focus:bg-white focus:outline-none"
-            >
-              <option value="">No second choice</option>
-              {Object.entries(groupedPosts).map(([dept, deptPosts]) => (
-                <optgroup
-                  key={dept}
-                  label={DEPARTMENT_NAMES[dept as keyof typeof DEPARTMENT_NAMES] ?? dept}
-                >
-                  {deptPosts.map((p) => (
-                    <option key={p.id} value={p.id} disabled={!p.available}>
-                      {p.name}
-                      {!p.isOpen ? ' — Closed' : p.limitReached ? ' — Limit reached' : ''}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            />
 
             {secondPost?.requiresZone && (
               <div className="mt-4">
