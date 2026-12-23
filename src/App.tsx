@@ -72,9 +72,31 @@ export default function App() {
         }
 
         if (!res.ok) {
-          lastError = parsed?.error
-            ? `HTTP ${res.status}: ${parsed.error}`
-            : `HTTP ${res.status} (${res.statusText || 'request failed'})`;
+          let errMsg = '';
+          const rawErr = parsed?.error as unknown;
+          if (typeof rawErr === 'string') {
+            errMsg = rawErr;
+          } else if (rawErr && typeof rawErr === 'object') {
+            const errObj = rawErr as { message?: unknown; status?: unknown; code?: unknown };
+            if (typeof errObj.message === 'string' && errObj.message.trim()) {
+              errMsg = errObj.message.trim();
+            } else {
+              errMsg = JSON.stringify(rawErr);
+            }
+          } else if (rawText && !contentType.includes('text/html')) {
+            errMsg = rawText.slice(0, 140).trim();
+          }
+          const targetHost = (() => {
+            try {
+              const u = new URL(res.url || '/api/public/config', window.location.origin);
+              return `${u.host}${u.pathname}`;
+            } catch {
+              return '/api/public/config';
+            }
+          })();
+          lastError = errMsg
+            ? `HTTP ${res.status} (${targetHost}): ${errMsg}`
+            : `HTTP ${res.status} (${targetHost})`;
         } else if (!contentType.includes('application/json')) {
           lastError = 'Server returned a web page instead of post data. Please open the app directly and sign in if prompted.';
         } else {
