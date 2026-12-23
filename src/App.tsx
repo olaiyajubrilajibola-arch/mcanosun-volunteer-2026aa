@@ -13,6 +13,7 @@ export default function App() {
   const [view, setView] = useState<AppView>('welcome');
   const [config, setConfig] = useState<PublicConfigResponse | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
+  const [configError, setConfigError] = useState(false);
 
   // Candidate HMAC session token kept strictly in React memory (never persisted in localStorage/sessionStorage)
   const [candidateToken, setCandidateToken] = useState<string | null>(null);
@@ -34,16 +35,28 @@ export default function App() {
 
   const loadConfig = useCallback(async () => {
     setConfigLoading(true);
-    try {
-      const res = await fetch('/api/public/config');
-      if (res.ok) {
-        setConfig(await res.json());
+    setConfigError(false);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch('/api/public/config', { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as PublicConfigResponse;
+          if (Array.isArray(data?.posts)) {
+            setConfig(data);
+            setConfigError(false);
+            setConfigLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // Retry once on brief network blips
       }
-    } catch {
-      // Allow UI to render gracefully even on brief network blips
-    } finally {
-      setConfigLoading(false);
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+      }
     }
+    setConfigError(true);
+    setConfigLoading(false);
   }, []);
 
   useEffect(() => {
@@ -108,6 +121,7 @@ export default function App() {
           <RegistrationWizard
             config={config}
             configLoading={configLoading}
+            configError={configError}
             onRetryConfig={loadConfig}
             onRegistered={(token) => handleCandidateAuth(token)}
             onGoResume={() => handleNavigate('resume')}

@@ -68,6 +68,7 @@ const DEFAULT_DRAFT: DraftFormState = {
 interface RegistrationWizardProps {
   config: PublicConfigResponse | null;
   configLoading?: boolean;
+  configError?: boolean;
   onRetryConfig?: () => void;
   onRegistered: (token: string, volunteerNumber: string) => void;
   onGoResume: () => void;
@@ -76,6 +77,7 @@ interface RegistrationWizardProps {
 export function RegistrationWizard({
   config,
   configLoading = false,
+  configError = false,
   onRetryConfig,
   onRegistered,
   onGoResume,
@@ -85,12 +87,33 @@ export function RegistrationWizard({
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<DraftFormState>;
+        const str = (v: unknown, fallback = '') => (typeof v === 'string' ? v : fallback);
         return {
           ...DEFAULT_DRAFT,
           ...parsed,
           step: parsed.step === 2 || parsed.step === 3 ? parsed.step : 1,
-          areasOfInterest: Array.isArray(parsed.areasOfInterest) ? parsed.areasOfInterest : [],
-          skills: Array.isArray(parsed.skills) ? parsed.skills : [],
+          fullName: str(parsed.fullName),
+          gender: parsed.gender === 'male' || parsed.gender === 'female' ? parsed.gender : '',
+          whatsapp: str(parsed.whatsapp),
+          nyscCode: str(parsed.nyscCode, 'OS/26'),
+          lga: str(parsed.lga),
+          institution: str(parsed.institution),
+          courseOfStudy: str(parsed.courseOfStudy),
+          weeklyAvailability: str(parsed.weeklyAvailability),
+          email: str(parsed.email),
+          previousExperience: str(parsed.previousExperience),
+          portfolioUrl: str(parsed.portfolioUrl),
+          ndpaConsent: Boolean(parsed.ndpaConsent),
+          firstChoiceZone: str(parsed.firstChoiceZone),
+          firstChoiceLga: str(parsed.firstChoiceLga),
+          secondChoiceZone: str(parsed.secondChoiceZone),
+          secondChoiceLga: str(parsed.secondChoiceLga),
+          areasOfInterest: Array.isArray(parsed.areasOfInterest)
+            ? parsed.areasOfInterest.filter((i): i is string => typeof i === 'string')
+            : [],
+          skills: Array.isArray(parsed.skills)
+            ? parsed.skills.filter((i): i is string => typeof i === 'string')
+            : [],
           firstChoicePostId:
             typeof parsed.firstChoicePostId === 'number' && Number.isInteger(parsed.firstChoicePostId)
               ? parsed.firstChoicePostId
@@ -137,6 +160,14 @@ export function RegistrationWizard({
       return true;
     });
   }, [posts, form.gender]);
+
+  const autoRetriedPostsRef = useRef(false);
+  useEffect(() => {
+    if (form.step === 2 && !configLoading && posts.length === 0 && onRetryConfig && !autoRetriedPostsRef.current) {
+      autoRetriedPostsRef.current = true;
+      onRetryConfig();
+    }
+  }, [form.step, configLoading, posts.length, onRetryConfig]);
 
   // Clear stale, removed, duplicate, or gender-incompatible post selections saved in localStorage
   useEffect(() => {
@@ -361,8 +392,14 @@ export function RegistrationWizard({
         }),
       });
 
-      const payload = await response.json();
-      if (!response.ok) {
+      const rawText = await response.text();
+      let payload: { error?: string; token?: string; applicant?: { volunteerNumber: string } } = {};
+      try {
+        payload = rawText ? (JSON.parse(rawText) as typeof payload) : {};
+      } catch {
+        payload = {};
+      }
+      if (!response.ok || !payload.token || !payload.applicant?.volunteerNumber) {
         setError(payload.error || 'Could not submit registration. Please review your details.');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -773,8 +810,9 @@ export function RegistrationWizard({
               posts={eligiblePosts}
               value={form.firstChoicePostId}
               loading={configLoading}
-              loadError={!configLoading && !config}
+              loadError={configError || (!configLoading && !config)}
               onRetry={onRetryConfig}
+              defaultOpen={form.firstChoicePostId === null}
               onChange={(id) => {
                 setForm((prev) => {
                   const selected = posts.find((p) => p.id === id) ?? null;
@@ -858,7 +896,7 @@ export function RegistrationWizard({
               allowClear
               clearLabel="No second choice"
               loading={configLoading}
-              loadError={!configLoading && !config}
+              loadError={configError || (!configLoading && !config)}
               onRetry={onRetryConfig}
               onChange={(id) => {
                 setForm((prev) => ({
